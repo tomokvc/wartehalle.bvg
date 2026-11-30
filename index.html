@@ -1,5 +1,6 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#16213A"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="WH-Prüfung"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>Wartehallen-Prüfung</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="lib/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
@@ -164,7 +165,7 @@ textarea{resize:vertical;min-height:70px}
 .bottom{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 .actions{display:flex;gap:8px;padding-block:8px;border-bottom:1px solid var(--line)}
 .actions .btn{flex:1}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr)}
 .tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 9px;font-size:12px;font-weight:600;color:var(--muted);position:relative}
 .tabs button[aria-current="page"]{color:var(--accent)}
 .tabs button[aria-current="page"]::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
@@ -190,6 +191,37 @@ textarea{resize:vertical;min-height:70px}
 .toast.show{opacity:1}
 .toast.err{background:var(--bad);color:#fff}
 .confirm{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--bad);font-weight:600}
+
+/* Karte & Touren */
+.maptools{display:flex;flex-direction:column;gap:8px;padding:10px}
+.maptools select{font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lg{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:600;color:var(--ink)}
+.lg i,.sdot-chip i,.doneli i{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none;box-shadow:0 0 0 2px var(--surface)}
+.lg.off{opacity:.45;text-decoration:line-through}
+#locBtn{margin-left:auto}
+.map{position:relative;z-index:0;overflow:hidden;min-height:280px}
+.leaflet-container{font-family:var(--f-body);background:#E6E9EE}
+.leaflet-popup-content{margin:12px 14px}
+.pop{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:#16213A;min-width:210px}
+.pop-h{display:flex;gap:8px;align-items:baseline}.pop-h .mono{background:#16213A;color:#fff;border-radius:5px;padding:1px 6px;font-weight:600}
+.pop-h b{font-size:15px}.pop-s{color:#5A6580}.pop-st{font-weight:700}
+.pop-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pop .btn{min-height:34px;padding:0 10px;font-size:13px;background:#fff;color:#16213A;border-color:#D5DBE6;text-decoration:none}
+.pop .btn.pri{background:#2346A0;border-color:#2346A0;color:#fff}
+.wh-num{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font:600 12px var(--f-mono);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.sdot-chip,.li .t .sdot-chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted);margin-right:8px}
+.tno{display:grid;place-items:center;width:40px;height:40px;border-radius:8px;background:var(--ink);color:var(--surface);font-weight:600;font-size:16px}
+.tourli.on{background:var(--accent-soft)}
+.stops{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.stopi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.stopi .t b{display:block;font-weight:600}.stopi .t span{display:block;font-size:13px;color:var(--muted)}
+.bub{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font:600 12.5px var(--f-mono)}
+.leg{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);padding:2px 0 6px 38px}
+.leg a{color:var(--accent);font-weight:600}
+.donebox{margin-top:10px;font-size:13.5px}.donebox summary{cursor:pointer;color:var(--muted);font-weight:600;padding:6px 0}
+.doneli{display:flex;gap:8px;align-items:center;padding:4px 0}.doneli span{color:var(--muted);font-size:12.5px;margin-left:auto}
+.sec-sub{font-family:var(--f-display);font-size:16px;font-weight:700;margin:4px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -220,11 +252,18 @@ textarea{resize:vertical;min-height:70px}
   </section>
 
   <!-- ROUTE -->
+  <!-- KARTE -->
+  <section class="view" id="v-karte" hidden>
+    <div class="card maptools" id="mapTools"></div>
+    <div class="card map" id="map" role="application" aria-label="Karte der Wartehallen"></div>
+  </section>
+
   <section class="view" id="v-route" hidden>
+    <div id="tourHost" class="view"></div>
     <div class="card sec">
-      <div class="sec-h"><span class="tag">HEUTE</span><h2>Tagesroute</h2><span class="side mono" id="routeCount"></span></div>
+      <div class="sec-h"><span class="tag">EXTRA</span><h2>Vorgemerkte Haltestellen</h2><span class="side mono" id="routeCount"></span></div>
       <div class="progress" aria-hidden="true"><i id="routeBar" style="width:0"></i></div>
-      <p class="hint" style="margin:10px 0 0">Haltestellen in der Suche mit „+ Route“ vormerken. Erledigt ist eine Haltestelle, sobald heute ein abgeschlossener Bericht dazu gespeichert wurde.</p>
+      <p class="hint" style="margin:10px 0 0">Haltestellen außerhalb der Touren in der Suche oder auf der Karte vormerken. Erledigt ist eine Haltestelle, sobald heute ein abgeschlossener Bericht dazu gespeichert wurde.</p>
     </div>
     <div class="card list" id="routeList"></div>
     <div class="btnrow" id="routeTools"></div>
@@ -244,6 +283,17 @@ textarea{resize:vertical;min-height:70px}
 
   <!-- DATEN -->
   <section class="view" id="v-daten" hidden>
+    <div class="card sec">
+      <div class="sec-h"><span class="tag">REVIER</span><h2>Meine Wartehallen</h2></div>
+      <dl class="kv" id="revInfo"></dl>
+      <div class="btnrow" style="margin-top:14px">
+        <label class="btn pri sm" for="revIn">Revier-Liste laden (.xlsx)</label>
+        <input id="revIn" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+        <button class="btn sm" id="revReset">Mitgelieferte CHA-WIL-Liste</button>
+      </div>
+      <div class="grid" style="margin-top:12px"><div class="f"><label class="lbl" for="setSoon">„Bald fällig“ = nächste Inspektion in … Tagen</label><input id="setSoon" type="number" min="7" max="365" step="1" inputmode="numeric"></div></div>
+      <p class="hint" style="margin:10px 0 0">Die Liste bestimmt Karte und Touren. Positionen stammen aus den VBB-Haltestellendaten (ein Punkt pro Haltestelle, nicht pro Straßenseite). Liegt eine Markierung falsch, vor Ort im Kartenpunkt „Position korrigieren“ tippen.</p>
+    </div>
     <div class="card sec">
       <div class="sec-h"><span class="tag">STAMMDATEN</span><h2>Haltestellen-Datenbank</h2></div>
       <dl class="kv" id="dsInfo"></dl>
@@ -276,7 +326,8 @@ textarea{resize:vertical;min-height:70px}
   </div>
   <nav class="tabs wrap" aria-label="Bereiche">
     <button data-v="pruefen" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Prüfen</button>
-    <button data-v="route"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg>Route<span class="badge" id="routeBadge" hidden></span></button>
+    <button data-v="karte"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Karte<span class="badge" id="mapBadge" hidden></span></button>
+    <button data-v="route"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg>Touren<span class="badge" id="routeBadge" hidden></span></button>
     <button data-v="berichte"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16v13H4z"/><path d="M4 7l2-3h12l2 3M9 12h6"/></svg>Berichte</button>
     <button data-v="daten"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg>Daten</button>
   </nav>
@@ -289,6 +340,7 @@ textarea{resize:vertical;min-height:70px}
 <script src="lib/vfs_fonts.js"></script>
 <script src="lib/xlsx.full.min.js"></script>
 <script src="lib/jszip.min.js"></script>
+<script src="lib/leaflet.js"></script>
 <script>
 "use strict";
 /* ============ Konstanten ============ */
@@ -302,7 +354,7 @@ const SONST_DEFAULT = "Keine sonstigen Schäden gemeldet.";
 const XLSX_COLS = { id:"ID", bz:"Bezirk", ot:"Ortsteil", n:"Bereichs-Name", l:"Lage", h:"zugeordnete Hst.-Nr.", r:"Richtung", b:"Betrieb", t:"Typ",
   wh:"Wartehallen-Nr.", ba:"Bauart", sb:"Anzahl Sitzbänke", es:"Einzelschalen Anzahl", sa:"Sitze (Art)", au:"Aufbau", ab:"Aufstehbügel",
   iv:"WH Infovitrine", awv:"Art Werbevitrine", wva:"Anzahl Werbevitrine", wvo:"Anordnung Werbevitrine", we:"Werbeanlage Eigentümer",
-  ni:"nächste Inspektion Wartehalle", li:"letzte Inspektion Wartehalle" };
+  ni:"nächste Inspektion Wartehalle", li:"letzte Inspektion Wartehalle", om:"offene Mängel", km:"Kurzanmerkung", dst:"Dst" };
 const TOASTS_SAVE = ["Abgespeichert. Selbst die Tauben an der Haltestelle applaudieren. 🐦","Gesichert! Sicherer als die U8 um Mitternacht. 🚇","Erfolgreich offline gesichert. Sogar ohne Verspätung! 🕒","Fertig! Die Wartehalle glänzt jetzt schon virtuell. ✨"];
 const IN_ARTIFACT = !!(window.claude && typeof window.claude.use === "function");
 
@@ -347,7 +399,7 @@ function blankDraft(row){
   const r = row || {};
   return {
     id: uid(), status:"entwurf", createdAt:new Date().toISOString(), updatedAt:new Date().toISOString(),
-    hst: row ? { rid:r.id||"", h:dash(r.h), n:dash(r.n), l:dash(r.l), r:dash(r.r), au:dash(r.au), li:dash(r.li), wh:dash(r.wh), bz:dash(r.bz), typ:r.t||"", betrieb:r.b||"" } : null,
+    hst: row ? { rid:r.id||"", h:dash(r.h), n:dash(r.n), l:dash(r.l), r:dash(r.r), au:dash(r.au), li:dash(r.li), wh:dash(r.wh), bz:dash(r.bz), typ:r.t||"", betrieb:r.b||"", km:r.km||"", om:r.om||"" } : null,
     datum: nowLocal(), pruefer: S.settings.name || "",
     equip: EQUIP.map(([k,label,f]) => ({ k, label, soll: sollVal(r[f]), status:"i.O.", ist:"" })),
     cond: COND.map(label => ({ label, status:"i.O.", note:"", auftrag:"", photos:[] })),
@@ -414,7 +466,7 @@ function renderSearchHint(){
   else if(ex) html += `<button class="chip" data-rid="${esc(ex.id)}">Beispiel: ${esc(ex.h)} · ${esc(ex.n)}</button>`;
   $("#searchHint").innerHTML = html + "</div>";
 }
-function rowById(rid){ return S.rows.find(r=>String(r.id)===String(rid)); }
+function rowById(rid){ return (S.revier||[]).find(r=>String(r.id)===String(rid)) || S.rows.find(r=>String(r.id)===String(rid)); }
 
 /* ============ Entwurf ============ */
 let saveTimer;
@@ -471,7 +523,7 @@ function renderForm(){
     <div class="card stop">
       <div class="plate"><small>HST</small>${esc(h.h)}</div>
       <div style="min-width:0"><h2>${esc(h.n)}</h2><p>${esc(h.l)} · Richtung ${esc(h.r)}</p>
-        <div class="meta"><span class="pill acc">${esc(h.bz)}</span>${h.typ?`<span class="pill">${esc(h.typ)}</span>`:""}<span class="pill ${mc?"bad":"ok"}" id="mcPill">${mc?`${mc} Abweichung${mc>1?"en":""}/Mängel`:"ohne Mängel"}</span>${d.status==="abgeschlossen"?`<span class="pill ok">gespeichert</span>`:""}</div>
+        <div class="meta">${(()=>{ const rv=(S.revier||[]).find(x=>String(x.id)===String(h.rid)); if(!rv) return ""; const st=statusOf(rv); return `<span class="pill" style="background:${STAT[st.k].col};color:#fff">${esc(st.t)}</span>`; })()}${h.km?`<span class="pill bad">Hinweis: ${esc(h.km)}</span>`:""}${h.om?`<span class="pill bad">Offene Mängel: ${esc(h.om)}</span>`:""}<span class="pill acc">${esc(h.bz)}</span>${h.typ?`<span class="pill">${esc(h.typ)}</span>`:""}<span class="pill ${mc?"bad":"ok"}" id="mcPill">${mc?`${mc} Abweichung${mc>1?"en":""}/Mängel`:"ohne Mängel"}</span>${d.status==="abgeschlossen"?`<span class="pill ok">gespeichert</span>`:""}</div>
       </div>
     </div>
 
@@ -589,7 +641,7 @@ async function storeReport(d, final, silent){
   const r = JSON.parse(JSON.stringify(d)); r.cond.forEach(c=>delete c._open);
   if(final){ r.status="abgeschlossen"; r.savedAt=new Date().toISOString(); }
   try{ await DB.putReport(r); }catch(e){ toast("Speichern fehlgeschlagen: Der Gerätespeicher ist voll oder gesperrt. Bitte ältere Berichte exportieren und löschen.", true); return false; }
-  await loadReports(); renderReports(); renderRoute(); if(!silent) toast(final?pick(TOASTS_SAVE):"Als Entwurf abgelegt."); return true;
+  await loadReports(); renderReports(); renderRoute(); refreshGeoViews(); if(!silent) toast(final?pick(TOASTS_SAVE):"Als Entwurf abgelegt."); return true;
 }
 $("#btnSave").addEventListener("click", async ()=>{ if(!S.draft?.hst) return; const ok=await storeReport(S.draft,true); if(ok){ S.draft.status="abgeschlossen"; S.dirty=false; persistDraft(); renderForm(); } });
 
@@ -606,7 +658,7 @@ $("#repList").addEventListener("click", async e=>{
   const b=e.target.closest("button[data-ract]"); if(!b) return; const id=b.closest("[data-id]").dataset.id; const r=S.reports.find(x=>x.id===id); if(!r) return;
   if(b.dataset.ract==="open"){ if(S.draft?.hst && S.dirty && S.draft.id!==r.id) await storeReport(S.draft,false,true); S.draft=JSON.parse(JSON.stringify(r)); S.dirty=false; renderForm(); persistDraft(); setView("pruefen"); window.scrollTo({top:0}); }
   if(b.dataset.ract==="pdf"){ exportPdf(r); }
-  if(b.dataset.ract==="del"){ if(b.dataset.armed){ await DB.delReport(id); await loadReports(); renderReports(); renderRoute(); toast("Bericht gelöscht."); } else { b.dataset.armed="1"; b.textContent="Sicher? Tippen"; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.armed; b.textContent="Löschen"; } },3000); } }
+  if(b.dataset.ract==="del"){ if(b.dataset.armed){ await DB.delReport(id); await loadReports(); renderReports(); renderRoute(); refreshGeoViews(); toast("Bericht gelöscht."); } else { b.dataset.armed="1"; b.textContent="Sicher? Tippen"; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.armed; b.textContent="Löschen"; } },3000); } }
 });
 
 /* ============ Route ============ */
@@ -637,7 +689,7 @@ $("#results").addEventListener("click", e=>{ const a=e.target.closest("[data-rou
 $("#searchHint").addEventListener("click", e=>{ const c=e.target.closest(".chip"); if(c) selectStop(c.dataset.rid); });
 
 /* ============ Ansichten ============ */
-function setView(v){ S.view=v; ["pruefen","route","berichte","daten"].forEach(x=>$("#v-"+x).hidden = x!==v); document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-current", b.dataset.v===v?"page":"false")); $("#actions").hidden = v!=="pruefen"; LS.set("view",v); if(v==="daten") renderStorage(); }
+function setView(v){ S.view=v; ["pruefen","karte","route","berichte","daten"].forEach(x=>$("#v-"+x).hidden = x!==v); document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-current", b.dataset.v===v?"page":"false")); $("#actions").hidden = v!=="pruefen"; LS.set("view",v); if(v==="daten"){ renderStorage(); renderRevierInfo(); } if(v==="route") renderTours(); if(v==="karte") requestAnimationFrame(showMap); }
 document.querySelector(".tabs").addEventListener("click", e=>{ const b=e.target.closest("button[data-v]"); if(b){ setView(b.dataset.v); window.scrollTo({top:0}); } });
 
 /* ============ Daten / Excel ============ */
@@ -651,6 +703,28 @@ function cellStr(v){
   if(v==null) return ""; if(v instanceof Date){ const d=new Date(v.getTime()+12*3600e3); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
   if(typeof v==="number") return Number.isInteger(v)?String(v):String(v); return String(v).trim();
 }
+async function parseXlsx(f){
+    const wb=XLSX.read(await f.arrayBuffer(),{type:"array",cellDates:true});
+    let rows=null, hdr=null, hi=-1;
+    for(const name of wb.SheetNames){ const a=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:""}); for(let i=0;i<Math.min(8,a.length);i++){ if(a[i].some(c=>String(c).trim()==="Bereichs-Name")){ rows=a; hdr=a[i].map(c=>String(c).trim()); hi=i; break; } } if(rows) break; }
+    if(!rows) throw new Error("Spalte „Bereichs-Name“ nicht gefunden");
+    const col={}; for(const [k,name] of Object.entries(XLSX_COLS)){ col[k]=hdr.indexOf(name); }
+    const missing=["n","h"].filter(k=>col[k]<0); if(missing.length) throw new Error("Spalten fehlen: "+missing.map(k=>XLSX_COLS[k]).join(", "));
+    const out=[]; for(let i=hi+1;i<rows.length;i++){ const a=rows[i]; if(!a.some(c=>c!=="")) continue; const r={}; for(const k in col){ const v=col[k]>=0?cellStr(a[col[k]]):""; if(v!=="") r[k]=v; } if(!r.id) r.id="x"+i; out.push(r); }
+    return out;
+}
+$("#revIn").addEventListener("change", async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{ const out=(await parseXlsx(f)).filter(r=>r.n);
+    S.revier=out; S.revInfo={source:f.name, date:nowLocal(), bz:out[0]?.bz||""}; attachPos();
+    await DB.set("revier",{rows:out,info:S.revInfo}).catch(()=>toast("Import klappt, aber die Liste konnte nicht dauerhaft gespeichert werden.", true));
+    S.tours=buildTours(); S.activeTour=null; saveTours(); renderRevierInfo(); refreshGeoViews();
+    const loc=out.filter(r=>r.pos).length; toast(`${out.length} Wartehallen geladen, ${loc} auf der Karte, ${S.tours.length} Touren.`);
+  }catch(err){ toast("Revier-Import fehlgeschlagen: "+err.message, true); }
+  e.target.value="";
+});
+$("#revReset").addEventListener("click", async ()=>{ await DB.del("revier").catch(()=>{}); await DB.del("tours").catch(()=>{}); await loadRevier(); toast("Mitgelieferte CHA-WIL-Liste aktiv."); });
+$("#setSoon").addEventListener("change", e=>{ const v=Math.min(365,Math.max(7,parseInt(e.target.value,10)||90)); S.soon=v; e.target.value=v; LS.set("soon",v); refreshGeoViews(); });
 $("#xlsxIn").addEventListener("change", async e=>{
   const f=e.target.files[0]; if(!f) return; toast("Haltestellen werden im System verbaut… 🛠️");
   try{
@@ -742,6 +816,274 @@ $("#zipAll").addEventListener("click",()=>exportZip(false)); $("#zipToday").addE
 (function(){ try{ if(!IN_ARTIFACT && navigator.canShare && navigator.canShare({files:[new File(["x"],"t.pdf",{type:"application/pdf"})]})){ $("#btnShare").hidden=false; } }catch(e){} })();
 $("#btnShare").addEventListener("click", async ()=>{ const d=S.draft; if(!d?.hst) return; try{ const blob=await pdfBlob(d); const file=new File([blob],pdfName(d),{type:"application/pdf"}); await navigator.share({files:[file],title:pdfName(d),text:`Prüfbericht HST ${d.hst.h} ${d.hst.n}`}); }catch(e){ if(e.name!=="AbortError") toast("Teilen nicht möglich: "+e.message,true); } });
 
+/* ============ Revier, Status, Karte, Touren ============ */
+const STAT = {
+  red:    { lab:"Kritisch",    col:"#D92D20" },
+  yellow: { lab:"Bald fällig", col:"#E8A317" },
+  open:   { lab:"Offen",       col:"#4C6FD9" },
+  green:  { lab:"Geprüft",     col:"#1C9A4A" }
+};
+const STAT_ORDER = ["red","yellow","open","green"];
+Object.assign(S, { revier:[], revInfo:{}, geo:null, fix:{}, tours:[], activeTour:null, me:null, soon:90, mapFilter:{red:true,yellow:true,open:true,green:true}, mapTour:"" });
+
+const rad = x => x*Math.PI/180;
+function dist(a,b){ const dLat=rad(b[0]-a[0]), dLon=rad(b[1]-a[1]); const s=Math.sin(dLat/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLon/2)**2; return 2*6371000*Math.asin(Math.sqrt(s)); }
+const fmtM = m => m<1000 ? `${Math.round(m/10)*10} m` : `${(m/1000).toFixed(1).replace(".",",")} km`;
+
+async function loadGeo(){ if(S.geo) return; try{ S.geo = await (await fetch("geo.json")).json(); }catch(e){ S.geo={h:{},n:{}}; } }
+function locate(r){ return S.fix[r.id] || (S.geo && (S.geo.h[String(r.h)] || S.geo.n[norm(r.n)])) || null; }
+function attachPos(){
+  S.revier.forEach(r=>{ r.pos = locate(r); });
+  // Mehrere Wartehallen an einem Haltestellenpunkt leicht auffächern (ca. 15 m), damit sie einzeln antippbar sind
+  const groups={}; S.revier.forEach(r=>{ if(r.pos && !S.fix[r.id]){ const k=r.pos.join(","); (groups[k]=groups[k]||[]).push(r); } });
+  Object.values(groups).forEach(g=>{ if(g.length<2) return; g.forEach((r,i)=>{ const a=2*Math.PI*i/g.length; r.pos=[r.pos[0]+0.00013*Math.sin(a), r.pos[1]+0.0002*Math.cos(a)]; }); });
+}
+
+async function loadRevier(){
+  await loadGeo();
+  S.fix = (await DB.get("fix")) || {};
+  const imp = await DB.get("revier");
+  if(imp && imp.rows && imp.rows.length){ S.revier = imp.rows; S.revInfo = imp.info; }
+  else { try{ const j = await (await fetch("revier.json")).json(); S.revier = j.rows; S.revInfo = { source:j.source, date:j.date }; }catch(e){ S.revier=[]; S.revInfo={source:"keine Revier-Liste"}; } }
+  S.revier = S.revier.filter(r=>r.n && r.id);
+  S.soon = LS.get("soon", 90);
+  attachPos();
+  await loadTours();
+  renderRevierInfo(); refreshGeoViews();
+}
+
+/* ---- Status ---- */
+function lastReport(r){
+  let best=null;
+  for(const x of S.reports){ if(x.status!=="abgeschlossen"||!x.hst) continue;
+    if(String(x.hst.rid)===String(r.id) || (!x.hst.rid && String(x.hst.h)===String(r.h))){ if(!best || (x.datum||"")>(best.datum||"")) best=x; } }
+  return best;
+}
+function statusOf(r){
+  const rep=lastReport(r), y=String(new Date().getFullYear());
+  if(rep && (rep.datum||"").slice(0,4)===y){ const m=mangelCount(rep);
+    return m ? {k:"red", t:`Geprüft am ${deDate(rep.datum)}, ${m} Mangel/Abw. offen`, rep} : {k:"green", t:`Geprüft am ${deDate(rep.datum)}`, rep}; }
+  if(r.ni){ const days=Math.round((new Date(r.ni+"T12:00")-new Date(todayKey()+"T12:00"))/864e5);
+    if(days<0) return {k:"red", t:`Überfällig seit ${(-days).toLocaleString("de-DE")} Tagen (${deDate(r.ni)})`, days};
+    if(days<=S.soon) return {k:"yellow", t:`Fällig in ${days} Tagen (${deDate(r.ni)})`, days};
+    return {k:"open", t:`Nächste Inspektion ${deDate(r.ni)}`, days}; }
+  return {k:"open", t:"Kein Fälligkeitsdatum in der Liste"};
+}
+function counts(list){ const c={red:0,yellow:0,open:0,green:0}; list.forEach(r=>c[statusOf(r).k]++); return c; }
+function chipsHTML(c){ return STAT_ORDER.filter(k=>c[k]).map(k=>`<span class="sdot-chip"><i style="background:${STAT[k].col}"></i>${c[k]} ${STAT[k].lab.toLowerCase()}</span>`).join(""); }
+
+/* ---- Touren bilden: ausgewogene Cluster à ca. 20–25 WH ---- */
+function revSig(){ return S.revier.length+":"+S.revier.slice(0,5).map(r=>r.id).join(",")+":"+Object.keys(S.fix).length; }
+async function loadTours(){
+  const saved = await DB.get("tours");
+  if(saved && saved.sig===revSig()){ S.tours=saved.tours; S.activeTour=saved.active||null; }
+  else { S.tours=buildTours(); S.activeTour=null; saveTours(); }
+}
+function saveTours(){ DB.set("tours",{sig:revSig(), tours:S.tours, active:S.activeTour}).catch(()=>{}); }
+function buildTours(){
+  const pts=S.revier.filter(r=>r.pos); const n=pts.length; if(!n) return [];
+  const k=Math.max(1,Math.round(n/23)), cap=Math.ceil(n/k);
+  const lat0=pts.reduce((a,p)=>a+p.pos[0],0)/n, kx=111320*Math.cos(rad(lat0)), ky=110540;
+  const xy=pts.map(p=>[p.pos[1]*kx,p.pos[0]*ky]); const d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2;
+  const mid=[xy.reduce((a,p)=>a+p[0],0)/n, xy.reduce((a,p)=>a+p[1],0)/n];
+  let f=0; xy.forEach((p,i)=>{ if(d2(p,mid)>d2(xy[f],mid)) f=i; });
+  let cen=[xy[f]];
+  while(cen.length<k){ let bi=0,bd=-1; xy.forEach((p,i)=>{ const m=Math.min(...cen.map(c=>d2(p,c))); if(m>bd){bd=m;bi=i;} }); cen.push(xy[bi]); }
+  const asg=new Array(n);
+  for(let it=0;it<30;it++){
+    const pairs=[]; xy.forEach((p,i)=>cen.forEach((c,j)=>pairs.push([d2(p,c),i,j]))); pairs.sort((a,b)=>a[0]-b[0]);
+    const cnt=new Array(k).fill(0), done=new Array(n).fill(false); let left=n;
+    for(const [,i,j] of pairs){ if(done[i]||cnt[j]>=cap) continue; asg[i]=j; done[i]=true; cnt[j]++; if(--left===0) break; }
+    const nc=cen.map(()=>[0,0,0]); xy.forEach((p,i)=>{ const c=nc[asg[i]]; c[0]+=p[0]; c[1]+=p[1]; c[2]++; });
+    cen=nc.map((c,j)=>c[2]?[c[0]/c[2],c[1]/c[2]]:cen[j]);
+  }
+  const groups=cen.map(()=>[]); pts.forEach((p,i)=>groups[asg[i]].push(p));
+  const tours=groups.filter(g=>g.length).map(g=>{
+    const c=[g.reduce((a,p)=>a+p.pos[0],0)/g.length, g.reduce((a,p)=>a+p.pos[1],0)/g.length];
+    const centre=g.reduce((a,p)=>dist(p.pos,c)<dist(a.pos,c)?p:a);
+    const ot=Object.entries(g.reduce((m,p)=>(m[p.ot||"?"]=(m[p.ot||"?"]||0)+1,m),{})).sort((a,b)=>b[1]-a[1])[0][0];
+    return { ids:g.map(p=>p.id), c, name:`rund um ${centre.n}`, ot };
+  });
+  // Nummerierung von Nordwest nach Südost, damit sie stabil und lesbar bleibt
+  tours.sort((a,b)=>(b.c[0]-a.c[0])*1.6 + (a.c[1]-b.c[1]) );
+  tours.forEach((t,i)=>{ t.no=i+1; t.id="T"+(i+1); });
+  return tours;
+}
+function tourRows(t){ return t.ids.map(id=>S.revier.find(r=>String(r.id)===String(id))).filter(Boolean); }
+function urgency(t){ const c=counts(tourRows(t)); return c.red*100 + c.yellow*10 + c.open*0.1; }
+
+/* ---- Reihenfolge: nächster Nachbar + 2-opt, offener Weg ---- */
+function orderStops(rows, start){
+  const pts=rows.filter(r=>r.pos); if(pts.length<2) return pts;
+  let cur;
+  if(start){ cur=pts.reduce((a,b)=>dist(start,b.pos)<dist(start,a.pos)?b:a); }
+  else { const c=[pts.reduce((a,p)=>a+p.pos[0],0)/pts.length, pts.reduce((a,p)=>a+p.pos[1],0)/pts.length]; cur=pts.reduce((a,b)=>dist(c,b.pos)>dist(c,a.pos)?b:a); }
+  const path=[cur], rest=new Set(pts); rest.delete(cur);
+  while(rest.size){ let best=null,bd=Infinity; for(const p of rest){ const d=dist(cur.pos,p.pos); if(d<bd){bd=d;best=p;} } path.push(best); rest.delete(best); cur=best; }
+  const D=(a,b)=>dist(a.pos,b.pos); let improved=true, guard=0;
+  while(improved && guard++<60){ improved=false;
+    for(let i=0;i<path.length-2;i++) for(let j=i+2;j<path.length;j++){
+      const a=path[i], b=path[i+1], c=path[j], d=path[j+1];
+      const before=D(a,b)+(d?D(c,d):0), after=D(a,c)+(d?D(b,d):0);
+      if(after<before-1){ path.splice(i+1,j-i,...path.slice(i+1,j+1).reverse()); improved=true; } } }
+  return path;
+}
+function legMode(m){
+  if(m<=1500) return {k:"walking", lab:"zu Fuß", min:Math.max(1,Math.round(m*1.25/80))};
+  if(m<=4000) return {k:"transit", lab:"ÖPNV", min:Math.round(m/250)+8};
+  return {k:"driving", lab:"Auto", min:Math.round(m*1.3/400)+5};
+}
+const navUrl = (pos, mode) => `https://www.google.com/maps/dir/?api=1&destination=${pos[0]},${pos[1]}&travelmode=${mode||"walking"}`;
+
+function activeTourObj(){ return S.tours.find(t=>t.id===S.activeTour) || null; }
+function tourPlan(t){
+  const rows=tourRows(t), todo=rows.filter(r=>statusOf(r).k!=="green"), done=rows.filter(r=>statusOf(r).k==="green");
+  const order=orderStops(todo, S.me);
+  const legs=[]; let total=0; let prev=S.me;
+  order.forEach(r=>{ const m=prev?dist(prev,r.pos):0; const lm=prev?legMode(m):null; legs.push({r,m,lm}); total+=m; prev=r.pos; });
+  return { rows, todo, done, legs, total };
+}
+
+/* ---- Touren-Ansicht ---- */
+function renderTours(){
+  const host=$("#tourHost"); if(!host) return;
+  if(!S.revier.length){ host.innerHTML=`<div class="card empty"><b>Keine Revier-Liste geladen</b>Unter „Daten“ die Excel-Liste deiner Wartehallen laden.</div>`; return; }
+  const all=counts(S.revier);
+  const at=activeTourObj();
+  let html=`<div class="card sec"><div class="sec-h"><span class="tag">REVIER</span><h2>Touren ${esc(S.revInfo.bz||S.revier[0]?.bz||"")}</h2><span class="side mono">${S.revier.length} WH</span></div>
+    <div class="chips">${chipsHTML(all)}</div>
+    <p class="hint" style="margin:10px 0 0">Rot: Inspektion überfällig oder in diesem Jahr mit Mangel geprüft. Gelb: fällig in den nächsten ${S.soon} Tagen. Grün: in diesem Jahr ohne Mangel geprüft. Touren sind nach Dringlichkeit sortiert.</p></div>`;
+  if(at){
+    const p=tourPlan(at);
+    const walk=p.legs.filter(l=>l.lm).reduce((a,l)=>a+l.lm.min,0);
+    html+=`<div class="card sec" id="activeTour"><div class="sec-h"><span class="tag">AKTIV</span><h2>Tour ${at.no} · ${esc(at.name)}</h2><span class="side mono">${p.done.length} / ${p.rows.length}</span></div>
+      <div class="progress" aria-hidden="true"><i style="width:${p.rows.length?p.done.length/p.rows.length*100:0}%"></i></div>
+      <p class="hint" style="margin:8px 0 10px">${p.todo.length} offen · Weg ${fmtM(p.total)} · ca. ${(Math.round((walk + p.todo.length*12)/6)/10).toLocaleString("de-DE")} h inkl. 12 min je Prüfung${S.me?" · Start an deinem Standort":" · Standort aus, Start am Tour-Rand"}</p>
+      <div class="btnrow" style="margin-bottom:6px"><button class="btn sm pri" data-tact="map" data-t="${at.id}">Auf Karte</button><button class="btn sm" data-tact="locate">Ab meinem Standort ordnen</button><button class="btn sm" data-tact="stop">Tour beenden</button></div>
+      <ol class="stops">${p.legs.map((l,i)=>{ const s=statusOf(l.r); return `${l.lm?(l.m<60?`<li class="leg"><span>gleiche Haltestelle, andere Seite/Wartehalle</span></li>`:`<li class="leg"><span>${fmtM(l.m)} · ${l.lm.lab} ~${l.lm.min} min</span><a href="${navUrl(l.r.pos,l.lm.k)}" target="_blank" rel="noopener">Navigation</a></li>`):""}
+        <li class="stopi" data-id="${esc(l.r.id)}"><span class="bub" style="background:${STAT[s.k].col}">${i+1}</span>
+          <span class="t"><b>${esc(l.r.h)} · ${esc(l.r.n)}</b><span>${esc(l.r.l||"")} · Ri. ${esc(l.r.r||"")}</span><span style="color:${STAT[s.k].col};font-weight:600">${esc(s.t)}</span>${l.r.km?`<span>Hinweis: ${esc(l.r.km)}</span>`:""}</span>
+          <button class="btn sm ${s.k==="red"?"pri":""}" data-tact="check" data-id="${esc(l.r.id)}">Prüfen</button></li>`; }).join("")}</ol>
+      ${p.done.length?`<details class="donebox"><summary>${p.done.length} bereits geprüft</summary>${p.done.map(r=>`<div class="doneli"><i style="background:${STAT.green.col}"></i>${esc(r.h)} · ${esc(r.n)} <span>${esc(statusOf(r).t)}</span></div>`).join("")}</details>`:""}
+    </div>`;
+  }
+  const sorted=[...S.tours].sort((a,b)=>urgency(b)-urgency(a));
+  html+=`<div class="card list">${sorted.map(t=>{ const rows=tourRows(t), c=counts(rows); const p=orderStops(rows.filter(r=>statusOf(r).k!=="green"),null); let km=0; for(let i=1;i<p.length;i++) km+=dist(p[i-1].pos,p[i].pos);
+      return `<div class="li tourli ${t.id===S.activeTour?"on":""}"><span class="tno mono">${t.no}</span>
+        <span class="t"><b>${esc(t.name)}</b><span>${rows.length} WH · ${esc(t.ot)} · Weg ca. ${fmtM(km)}</span><span class="chips" style="margin-top:4px">${chipsHTML(c)}</span></span>
+        <span class="acts"><button class="btn sm" data-tact="map" data-t="${t.id}">Karte</button><button class="btn sm ${t.id===S.activeTour?"":"dark"}" data-tact="start" data-t="${t.id}">${t.id===S.activeTour?"Aktiv":"Starten"}</button></span></div>`; }).join("")}</div>
+    <div class="btnrow"><button class="btn sm" data-tact="rebuild">Touren neu berechnen</button></div>`;
+  host.innerHTML=html;
+  const red=all.red; const bd=$("#mapBadge"); if(bd){ bd.hidden=!red; bd.textContent=red; }
+}
+document.addEventListener("click", async e=>{
+  const b=e.target.closest("[data-tact]"); if(!b) return;
+  const a=b.dataset.tact;
+  if(a==="start"){ S.activeTour=b.dataset.t; saveTours(); askLocation(); renderTours(); $("#activeTour")?.scrollIntoView({behavior:"smooth",block:"start"}); }
+  if(a==="stop"){ S.activeTour=null; saveTours(); renderTours(); }
+  if(a==="map"){ S.mapTour=b.dataset.t; setView("karte"); }
+  if(a==="locate"){ askLocation(true); }
+  if(a==="check"){ selectStop(b.dataset.id); }
+  if(a==="rebuild"){ if(b.dataset.armed){ S.tours=buildTours(); S.activeTour=null; saveTours(); renderTours(); refreshMap(); toast(`${S.tours.length} Touren neu berechnet.`); } else { b.dataset.armed="1"; b.textContent="Aktive Tour geht verloren. Nochmal tippen"; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.armed; b.textContent="Touren neu berechnen"; } },3000); } }
+});
+
+/* ---- Standort ---- */
+let geoWatch=null;
+function askLocation(reorder){
+  if(!navigator.geolocation){ toast("Dieses Gerät liefert keinen Standort.", true); return; }
+  if(geoWatch==null){
+    geoWatch=navigator.geolocation.watchPosition(p=>{
+      const first=!S.me; S.me=[p.coords.latitude,p.coords.longitude]; S.meAcc=p.coords.accuracy;
+      updateMe(); if(first || reorder){ reorder=false; renderTours(); }
+    }, err=>{ geoWatch=null; toast(err.code===1?"Standort nicht freigegeben. In den Browser-Einstellungen für diese Seite erlauben.":"Standort gerade nicht verfügbar.", true); }, {enableHighAccuracy:true, maximumAge:15000, timeout:20000});
+  } else if(reorder){ renderTours(); if(S.me) toast("Reihenfolge ab deinem Standort neu berechnet."); }
+}
+(async()=>{ try{ const st=await navigator.permissions.query({name:"geolocation"}); if(st.state==="granted") askLocation(); }catch(e){} })();
+
+/* ---- Karte ---- */
+let map=null, layer=null, meLayer=null;
+function initMap(){
+  if(map || typeof L==="undefined") return;
+  map=L.map("map",{zoomControl:true, attributionControl:true}).setView([52.505,13.29],13);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
+  layer=L.layerGroup().addTo(map); meLayer=L.layerGroup().addTo(map);
+  map.on("popupopen", ev=>{ ev.popup.getElement().addEventListener("click", popupClick); });
+}
+function sizeMap(){ const m=$("#map"); if(!m) return; const top=$(".top").offsetHeight, bot=$(".bottom").offsetHeight, tools=$("#mapTools").offsetHeight; m.style.height=Math.max(280, window.innerHeight-top-bot-tools-48)+"px"; map&&map.invalidateSize(); }
+addEventListener("resize", ()=>{ if(S.view==="karte") sizeMap(); });
+function popupHTML(r){
+  const s=statusOf(r), inRoute=S.route.some(x=>String(x.rid)===String(r.id));
+  return `<div class="pop"><div class="pop-h"><span class="mono">${esc(r.h)}</span><b>${esc(r.n)}</b></div>
+    <div class="pop-s">${esc(r.l||"")} · Ri. ${esc(r.r||"")}</div>
+    <div class="pop-st" style="color:${STAT[s.k].col}">${esc(s.t)}</div>
+    ${r.km?`<div class="pop-s">Hinweis: ${esc(r.km)}</div>`:""}${r.om?`<div class="pop-s">Offene Mängel: ${esc(r.om)}</div>`:""}
+    <div class="pop-b"><button class="btn sm pri" data-mact="check" data-id="${esc(r.id)}">Prüfen</button>
+      <a class="btn sm" href="${navUrl(r.pos, S.me&&dist(S.me,r.pos)>1500?(dist(S.me,r.pos)>4000?"driving":"transit"):"walking")}" target="_blank" rel="noopener">Navigation</a>
+      <button class="btn sm" data-mact="route" data-id="${esc(r.id)}">${inRoute?"✓ Vorgemerkt":"Vormerken"}</button>
+      <button class="btn sm" data-mact="fix" data-id="${esc(r.id)}" title="Markierung auf deinen aktuellen GPS-Standort setzen">Position korrigieren</button></div></div>`;
+}
+async function popupClick(e){
+  const b=e.target.closest("[data-mact]"); if(!b) return; const id=b.dataset.id; const r=S.revier.find(x=>String(x.id)===String(id));
+  if(b.dataset.mact==="check"){ map.closePopup(); selectStop(id); }
+  if(b.dataset.mact==="route"){ await toggleRoute(id); b.textContent=S.route.some(x=>String(x.rid)===String(id))?"✓ Vorgemerkt":"Vormerken"; }
+  if(b.dataset.mact==="fix"){
+    if(!S.me){ askLocation(); toast("Standort wird ermittelt. Danach nochmal tippen.", true); return; }
+    if(S.meAcc>60){ toast(`GPS noch ungenau (±${Math.round(S.meAcc)} m). Kurz warten und nochmal tippen.`, true); return; }
+    S.fix[id]=S.me.slice(); await DB.set("fix",S.fix).catch(()=>{}); r.pos=S.fix[id]; map.closePopup(); refreshMap(); toast(`Position von HST ${r.h} gespeichert.`);
+  }
+}
+function markerFor(r, num){
+  const s=statusOf(r), col=STAT[s.k].col;
+  if(num){ return L.marker(r.pos,{icon:L.divIcon({className:"", html:`<span class="wh-num" style="background:${col}">${num}</span>`, iconSize:[26,26], iconAnchor:[13,13]}), zIndexOffset: s.k==="red"?1000:0}); }
+  return L.circleMarker(r.pos,{radius:s.k==="green"?6:8, color:"#fff", weight:2, fillColor:col, fillOpacity:1});
+}
+function refreshMap(fit){
+  if(!map) return; layer.clearLayers();
+  const t=S.tours.find(x=>x.id===S.mapTour);
+  if(t){
+    const p=tourPlan(t); const line=[]; if(S.me && t.id===S.activeTour) line.push(S.me);
+    p.legs.forEach((l,i)=>{ line.push(l.r.pos); markerFor(l.r,i+1).bindPopup(popupHTML(l.r),{maxWidth:300}).addTo(layer); });
+    p.done.forEach(r=>{ if(r.pos) markerFor(r).bindPopup(popupHTML(r),{maxWidth:300}).addTo(layer); });
+    if(line.length>1) L.polyline(line,{color:"#16213A",weight:3,opacity:.55,dashArray:"6 6"}).addTo(layer);
+    const b=L.latLngBounds(p.rows.filter(r=>r.pos).map(r=>r.pos)); if(fit!==false && b.isValid()) map.fitBounds(b,{padding:[30,30]});
+  } else {
+    const rows=S.revier.filter(r=>r.pos);
+    for(const k of ["green","open","yellow","red"]){ if(!S.mapFilter[k]) continue; rows.filter(r=>statusOf(r).k===k).forEach(r=>markerFor(r).bindPopup(popupHTML(r),{maxWidth:300}).addTo(layer)); }
+    if(fit){ const b=L.latLngBounds(rows.map(r=>r.pos)); if(b.isValid()) map.fitBounds(b,{padding:[20,20]}); }
+  }
+  renderMapTools();
+}
+function updateMe(){
+  if(!map||!S.me) return; meLayer.clearLayers();
+  L.circle(S.me,{radius:Math.min(S.meAcc||30,300), color:"#2F6BFF", weight:1, fillOpacity:.12}).addTo(meLayer);
+  L.circleMarker(S.me,{radius:7, color:"#fff", weight:3, fillColor:"#2F6BFF", fillOpacity:1}).addTo(meLayer);
+}
+function renderMapTools(){
+  const c=counts(S.revier);
+  $("#mapTools").innerHTML = `
+    <select id="mapTour" class="inp" aria-label="Tour auf der Karte">
+      <option value="">Alle Wartehallen (${S.revier.length})</option>
+      ${S.tours.map(t=>`<option value="${t.id}" ${t.id===S.mapTour?"selected":""}>Tour ${t.no} · ${esc(t.name)}${t.id===S.activeTour?" (aktiv)":""}</option>`).join("")}
+    </select>
+    <div class="legend">${S.mapTour?STAT_ORDER.map(k=>`<span class="lg"><i style="background:${STAT[k].col}"></i>${STAT[k].lab}</span>`).join(""):STAT_ORDER.map(k=>`<button class="lg ${S.mapFilter[k]?"":"off"}" data-filter="${k}" aria-pressed="${S.mapFilter[k]}"><i style="background:${STAT[k].col}"></i>${STAT[k].lab} <span class="mono">${c[k]}</span></button>`).join("")}
+      <button class="btn sm" id="locBtn" aria-label="Meinen Standort zeigen">◎ Standort</button></div>`;
+}
+$("#mapTools").addEventListener("change", e=>{ if(e.target.id==="mapTour"){ S.mapTour=e.target.value; refreshMap(true); } });
+$("#mapTools").addEventListener("click", e=>{
+  const f=e.target.closest("[data-filter]"); if(f){ S.mapFilter[f.dataset.filter]=!S.mapFilter[f.dataset.filter]; refreshMap(false); return; }
+  if(e.target.closest("#locBtn")){ askLocation(); if(S.me&&map){ map.setView(S.me, Math.max(map.getZoom(),16)); } else toast("Standort wird ermittelt…"); }
+});
+function showMap(){ initMap(); sizeMap(); refreshMap(true); updateMe(); setTimeout(()=>{ if(map){ map.invalidateSize(); refreshMap(true); } },120); }
+
+function refreshGeoViews(){ renderTours(); if(S.view==="karte") refreshMap(false); }
+
+/* ---- Revier-Liste (Daten) ---- */
+function renderRevierInfo(){
+  const el=$("#revInfo"); if(!el) return; const loc=S.revier.filter(r=>r.pos).length;
+  el.innerHTML=`<dt>Quelle</dt><dd>${esc(S.revInfo.source||"-")}</dd><dt>Wartehallen</dt><dd class="mono">${S.revier.length}</dd><dt>Auf der Karte</dt><dd class="mono">${loc}${loc<S.revier.length?` (${S.revier.length-loc} ohne Position)`:""}</dd><dt>Touren</dt><dd class="mono">${S.tours.length}</dd><dt>Eigene Korrekturen</dt><dd class="mono">${Object.keys(S.fix).length}</dd>`;
+  const s=$("#setSoon"); if(s) s.value=S.soon;
+}
+
 /* ============ Netz & Start ============ */
 function net(){ const on=navigator.onLine; const n=$("#net"); n.classList.toggle("off",!on); n.querySelector("span").textContent=on?"online":"offline"; }
 addEventListener("online",net); addEventListener("offline",net);
@@ -755,7 +1097,8 @@ window.addEventListener("beforeunload",()=>{ if(S.draft){ try{ DB.set("draft",S.
   S.draft = draft && draft.cond ? draft : null;
   renderForm(); renderReports(); renderRoute();
   setView(LS.get("view","pruefen"));
-  await loadDataset();
+  await Promise.all([loadDataset(), loadRevier()]);
+  if(S.view==="karte") showMap();
   if(!IN_ARTIFACT && "serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
   // Speicher als dauerhaft markieren, damit Android/Chrome Berichte und Fotos nicht bei Platzmangel löscht
   try{ if(navigator.storage && navigator.storage.persist){ S.persisted = await navigator.storage.persisted() || await navigator.storage.persist(); } }catch(e){}
