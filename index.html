@@ -192,6 +192,11 @@ textarea{resize:vertical;min-height:70px}
 .toast.err{background:var(--bad);color:#fff}
 .confirm{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--bad);font-weight:600}
 
+/* Textbausteine */
+.tb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tbc{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:500;color:var(--ink);min-height:34px}
+.tbc[aria-pressed="true"]{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);font-weight:600}
+.tbc.add{border-style:dashed;color:var(--muted)}
 /* Karte & Touren */
 .maptools{display:flex;flex-direction:column;gap:8px;padding:10px}
 .maptools select{font-weight:600}
@@ -292,7 +297,7 @@ textarea{resize:vertical;min-height:70px}
         <button class="btn sm" id="revReset">Mitgelieferte CHA-WIL-Liste</button>
       </div>
       <div class="grid" style="margin-top:12px"><div class="f"><label class="lbl" for="setSoon">„Bald fällig“ = nächste Inspektion in … Tagen</label><input id="setSoon" type="number" min="7" max="365" step="1" inputmode="numeric"></div></div>
-      <p class="hint" style="margin:10px 0 0">Die Liste bestimmt Karte und Touren. Positionen stammen aus den VBB-Haltestellendaten (ein Punkt pro Haltestelle, nicht pro Straßenseite). Liegt eine Markierung falsch, vor Ort im Kartenpunkt „Position korrigieren“ tippen.</p>
+      <p class="hint" style="margin:10px 0 0">Die Liste bestimmt Karte und Touren. Positionen stammen aus den VBB-Haltepositionen (UMBW, ein Punkt pro Bussteig); wo die Straßenseite nicht eindeutig war, steht das im Kartenpunkt. Liegt eine Markierung falsch, vor Ort im Kartenpunkt „Position korrigieren“ tippen.</p>
     </div>
     <div class="card sec">
       <div class="sec-h"><span class="tag">STAMMDATEN</span><h2>Haltestellen-Datenbank</h2></div>
@@ -309,6 +314,14 @@ textarea{resize:vertical;min-height:70px}
       <div class="grid">
         <div class="f"><label class="lbl" for="setName">Name des Prüfers (Standard)</label><input id="setName" autocomplete="name"></div>
       </div>
+    </div>
+    <div class="card sec">
+      <div class="sec-h"><span class="tag">TEXT</span><h2>Textbausteine</h2></div>
+      <div class="grid">
+        <div class="f"><label class="lbl" for="tbSel">Prüfpunkt</label><select id="tbSel" class="inp"></select></div>
+        <div class="f wide"><label class="lbl" for="tbText">Ein Baustein pro Zeile</label><textarea id="tbText" rows="6"></textarea></div>
+      </div>
+      <div class="btnrow" style="margin-top:10px"><button class="btn pri sm" id="tbSave">Bausteine speichern</button><button class="btn sm" id="tbReset">Standard für diesen Prüfpunkt</button></div>
     </div>
     <div class="card sec">
       <div class="sec-h"><span class="tag">GERÄT</span><h2>Speicher</h2></div>
@@ -482,6 +495,29 @@ async function selectStop(rid){
   window.scrollTo({top:0});
 }
 
+/* ============ Textbausteine ============ */
+const BAUSTEINE_STD = {
+  "Stützkonstruktion":["Pfosten angefahren, verbogen","Korrosion am Pfostenfuß","Korrosion Sitztraverse","Pfosten schief","Fußplatte lose","Lack abgeplatzt"],
+  "Verbindungen":["Schrauben lose","Schraube fehlt","Abdeckkappe fehlt","Klemmleiste lose","Verbindung korrodiert"],
+  "Verglasung":["Glasbruch","Scheibe gesprungen","Scheibe fehlt","Graffiti/Scratching","Dichtung lose","Markierungsstreifen fehlt"],
+  "Informationsvitrine":["Glas gebrochen","Schloss defekt","Vitrine beschlagen/undicht","Aushang fehlt","Display ohne Funktion"],
+  "Werbevitrine":["Glas gebrochen","Beleuchtung defekt","Plakat fehlt","Schloss defekt","Display ohne Funktion"],
+  "Sitze":["Sitzschale gebrochen","Sitzschale fehlt","Sitz lose","Sitzbank beschädigt","stark verschmutzt"],
+  "Aufstehbügel":["Bügel lose","Bügel verbogen","Bügel fehlt","Korrosion"],
+  "Dach":["Riss Dachpanel","Dachpanel fehlt","Dach undicht","Laub/Verschmutzung auf Dach"],
+  "Entwässerung":["Fallrohr verstopft","Fallrohr beschädigt","Auslauf fehlt","Wasser läuft auf Gehweg"],
+  "Beleuchtung":["Leuchtmittel defekt","Leuchte flackert","Abdeckung beschädigt","Beleuchtung ohne Funktion"],
+  "Hausanschlusskasten":["Tür offen / Schloss defekt","Kasten beschädigt","Kabel freiliegend","Beschriftung fehlt"],
+  "Deckenschluss":["Deckenblende lose","Blende fehlt","Fuge offen","verschmutzt"],
+  "Sonstiges":["Haltestellenmast schief","Fahrplanvitrine defekt","Abfallbehälter beschädigt","Gehwegplatten lose","Graffiti am Mast"]
+};
+const GEWERKE = ["WALL","Glaserei","Elektro","Schlosser/Stahlbau","Dachdecker","Reinigung"];
+function bausteine(label){ const own=LS.get("bausteine",{}); return own[label] || BAUSTEINE_STD[label] || []; }
+function addBaustein(label,t){ const own=LS.get("bausteine",{}); const list=own[label] || [...(BAUSTEINE_STD[label]||[])]; if(!list.includes(t)) list.push(t); own[label]=list; LS.set("bausteine",own); }
+const splitP = s => String(s||"").split(";").map(x=>x.trim()).filter(Boolean);
+const hasPhrase = (s,t) => splitP(s).includes(t);
+function togglePhrase(s,t){ const a=splitP(s); const i=a.indexOf(t); if(i>=0) a.splice(i,1); else a.push(t); return a.join("; "); }
+
 /* ============ Formular ============ */
 function segHTML(name, val, opts){
   return `<div class="seg" role="group" aria-label="Status ${esc(name)}">` + opts.map(([v,cls,lab])=>`<button type="button" class="${cls}" data-val="${esc(v)}" aria-pressed="${val===v}">${esc(lab||v)}</button>`).join("") + `</div>`;
@@ -506,8 +542,10 @@ function condRowHTML(c,i){
       </div>
     </div>
     ${open?`<div class="detail">
-      <div class="f"><label class="lbl" for="note-${i}">Schäden / Bemerkungen</label><textarea id="note-${i}" data-f="note" rows="2" placeholder="${c.status==="Mangel"?"Schaden beschreiben, z. B. Pfosten links unten angefahren, verbogen":"Optional"}">${esc(c.note)}</textarea></div>
-      <div class="f"><label class="lbl" for="auf-${i}">Beauftragung</label><input id="auf-${i}" data-f="auftrag" value="${esc(c.auftrag)}" placeholder="z. B. Glaserei, Auftrags-Nr."></div>
+      <div class="f"><label class="lbl" for="note-${i}">Schäden / Bemerkungen</label><textarea id="note-${i}" data-f="note" rows="2" placeholder="${c.status==="Mangel"?"Baustein antippen oder Schaden beschreiben":"Optional"}">${esc(c.note)}</textarea>
+        <div class="tb" role="group" aria-label="Textbausteine ${esc(c.label)}">${bausteine(c.label).map(t=>`<button type="button" class="tbc" data-act="tb" data-v="${esc(t)}" aria-pressed="${hasPhrase(c.note,t)}">${esc(t)}</button>`).join("")}<button type="button" class="tbc add" data-act="tbsave" title="Aktuellen Text als Baustein merken">+ merken</button></div></div>
+      <div class="f"><label class="lbl" for="auf-${i}">Beauftragung</label><input id="auf-${i}" data-f="auftrag" value="${esc(c.auftrag)}" placeholder="z. B. Glaserei, Auftrags-Nr.">
+        <div class="tb">${GEWERKE.map(t=>`<button type="button" class="tbc" data-act="tbA" data-v="${esc(t)}" aria-pressed="${hasPhrase(c.auftrag,t)}">${esc(t)}</button>`).join("")}</div></div>
       <div class="photos">${c.photos.map((p,j)=>`<div class="thumb"><img src="${p.data}" alt="Foto ${j+1} ${esc(c.label)}"><button data-act="delph" data-j="${j}" aria-label="Foto entfernen">×</button></div>`).join("")}
         <div class="addph"><button class="ibtn" data-act="cam">Kamera</button><button class="ibtn" data-act="file">Datei</button></div></div>
     </div>`:""}
@@ -545,7 +583,8 @@ function renderForm(){
       <div class="sec-h"><span class="tag">C</span><h2>Zustandsbeurteilung</h2><span class="side">Mängel</span></div>
       <div class="btnrow" style="margin-bottom:6px"><button class="btn sm" id="allOk">Alle offenen auf i.O.</button></div>
       <div id="cRows">${d.cond.map(condRowHTML).join("")}</div>
-      <div class="f" style="margin-top:14px"><label class="lbl" for="d-sonst">Schäden sonstiger Haltestellenausstattungen</label><textarea id="d-sonst" data-d="sonstige" rows="2">${esc(d.sonstige)}</textarea></div>
+      <div class="f" style="margin-top:14px"><label class="lbl" for="d-sonst">Schäden sonstiger Haltestellenausstattungen</label><textarea id="d-sonst" data-d="sonstige" rows="2">${esc(d.sonstige)}</textarea>
+        <div class="tb" id="sonstTb">${bausteine("Sonstiges").map(t=>`<button type="button" class="tbc" data-act="tbS" data-v="${esc(t)}" aria-pressed="${hasPhrase(d.sonstige,t)}">${esc(t)}</button>`).join("")}</div></div>
     </div>
 
     <div class="card sec" id="secD">
@@ -575,6 +614,12 @@ $("#form").addEventListener("click", async e=>{
   const eq=b.closest("[data-eq]"), c=b.closest("[data-c]");
   if(b.dataset.val!==undefined && eq){ const i=+eq.dataset.eq; S.draft.equip[i].status=b.dataset.val; eq.outerHTML=equipRowHTML(S.draft.equip[i],i); if(b.dataset.val==="Abw.") $(`#ist-${i}`)?.focus(); updateMc(); touch(); return; }
   if(b.dataset.val!==undefined && c){ const i=+c.dataset.c; S.draft.cond[i].status=b.dataset.val; c.outerHTML=condRowHTML(S.draft.cond[i],i); if(b.dataset.val==="Mangel") $(`#note-${i}`)?.focus(); updateMc(); touch(); return; }
+  if(b.dataset.act==="tbS"){ S.draft.sonstige=togglePhrase(S.draft.sonstige===SONST_DEFAULT?"":S.draft.sonstige,b.dataset.v) || SONST_DEFAULT; $("#d-sonst").value=S.draft.sonstige; b.setAttribute("aria-pressed",hasPhrase(S.draft.sonstige,b.dataset.v)); touch(); return; }
+  if(c && (b.dataset.act==="tb"||b.dataset.act==="tbA"||b.dataset.act==="tbsave")){ const i=+c.dataset.c, item=S.draft.cond[i];
+    if(b.dataset.act==="tb"){ item.note=togglePhrase(item.note,b.dataset.v); if(item.status==="i.O." && item.note) item.status="Mangel"; }
+    if(b.dataset.act==="tbA"){ item.auftrag=togglePhrase(item.auftrag,b.dataset.v); }
+    if(b.dataset.act==="tbsave"){ const t=(item.note||"").split(";").pop().trim(); if(!t){ toast("Erst einen Text eintippen, dann „+ merken“.", true); return; } addBaustein(item.label,t); toast(`„${t}“ als Baustein für ${item.label} gespeichert.`); }
+    item._open=true; c.outerHTML=condRowHTML(item,i); updateMc(); touch(); return; }
   if(c && b.dataset.act){ const i=+c.dataset.c, item=S.draft.cond[i];
     if(b.dataset.act==="open"){ item._open=true; c.outerHTML=condRowHTML(item,i); $(`#note-${i}`)?.focus(); }
     if(b.dataset.act==="cam"||b.dataset.act==="file"){ photoTarget=i; const inp = b.dataset.act==="cam"?$("#camIn"):$("#fileIn"); inp.value=""; inp.click(); }
@@ -742,6 +787,11 @@ $("#xlsxIn").addEventListener("change", async e=>{
   e.target.value="";
 });
 $("#dsReset").addEventListener("click", async ()=>{ await DB.del("dataset").catch(()=>{}); await loadDataset(); toast("Mitgelieferte Datenbank aktiv."); });
+(function(){ const sel=$("#tbSel"); sel.innerHTML=[...COND,"Sonstiges"].map(l=>`<option>${esc(l)}</option>`).join("");
+  const load=()=>{ $("#tbText").value=bausteine(sel.value).join("\n"); }; sel.addEventListener("change",load); load();
+  $("#tbSave").addEventListener("click",()=>{ const own=LS.get("bausteine",{}); own[sel.value]=$("#tbText").value.split("\n").map(x=>x.trim()).filter(Boolean); LS.set("bausteine",own); if(S.draft) renderForm(); toast(`Bausteine für ${sel.value} gespeichert.`); });
+  $("#tbReset").addEventListener("click",()=>{ const own=LS.get("bausteine",{}); delete own[sel.value]; LS.set("bausteine",own); load(); if(S.draft) renderForm(); toast("Standard-Bausteine wiederhergestellt."); });
+})();
 $("#setName").addEventListener("input", e=>{ S.settings.name=e.target.value; LS.set("settings",S.settings); if(S.draft && !S.draft.pruefer){ S.draft.pruefer=e.target.value; } });
 
 /* ============ PDF ============ */
@@ -830,8 +880,13 @@ const rad = x => x*Math.PI/180;
 function dist(a,b){ const dLat=rad(b[0]-a[0]), dLon=rad(b[1]-a[1]); const s=Math.sin(dLat/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLon/2)**2; return 2*6371000*Math.asin(Math.sqrt(s)); }
 const fmtM = m => m<1000 ? `${Math.round(m/10)*10} m` : `${(m/1000).toFixed(1).replace(".",",")} km`;
 
-async function loadGeo(){ if(S.geo) return; try{ S.geo = await (await fetch("geo.json")).json(); }catch(e){ S.geo={h:{},n:{}}; } }
-function locate(r){ return S.fix[r.id] || (S.geo && (S.geo.h[String(r.h)] || S.geo.n[norm(r.n)])) || null; }
+async function loadGeo(){ if(S.geo) return; try{ S.geo = await (await fetch("geo.json")).json(); }catch(e){ S.geo={h:{},n:{}}; } try{ S.wpos = await (await fetch("wh-pos.json")).json(); }catch(e){ S.wpos={}; } }
+function locate(r){
+  if(S.fix[r.id]){ r.pq="f"; return S.fix[r.id]; }
+  const w=S.wpos && S.wpos[r.id]; if(w){ r.pq=w[2]; return [w[0],w[1]]; }
+  const g=S.geo && (S.geo.h[String(r.h)] || S.geo.n[norm(r.n)]); r.pq=g?"a":""; return g || null;
+}
+const PQ = { f:"Position von dir vor Ort gesetzt", s:"Position: Bussteig laut VBB", u:"Position: Haltestelle laut VBB, Straßenseite unsicher", a:"Position ungefähr (Haltestellenmitte)" };
 function attachPos(){
   S.revier.forEach(r=>{ r.pos = locate(r); });
   // Mehrere Wartehallen an einem Haltestellenpunkt leicht auffächern (ca. 15 m), damit sie einzeln antippbar sind
@@ -873,7 +928,7 @@ function counts(list){ const c={red:0,yellow:0,open:0,green:0}; list.forEach(r=>
 function chipsHTML(c){ return STAT_ORDER.filter(k=>c[k]).map(k=>`<span class="sdot-chip"><i style="background:${STAT[k].col}"></i>${c[k]} ${STAT[k].lab.toLowerCase()}</span>`).join(""); }
 
 /* ---- Touren bilden: ausgewogene Cluster à ca. 20–25 WH ---- */
-function revSig(){ return S.revier.length+":"+S.revier.slice(0,5).map(r=>r.id).join(",")+":"+Object.keys(S.fix).length; }
+function revSig(){ return "p2:"+S.revier.length+":"+S.revier.slice(0,5).map(r=>r.id).join(",")+":"+Object.keys(S.fix).length; }
 async function loadTours(){
   const saved = await DB.get("tours");
   if(saved && saved.sig===revSig()){ S.tours=saved.tours; S.activeTour=saved.active||null; }
@@ -1016,7 +1071,7 @@ function popupHTML(r){
   return `<div class="pop"><div class="pop-h"><span class="mono">${esc(r.h)}</span><b>${esc(r.n)}</b></div>
     <div class="pop-s">${esc(r.l||"")} · Ri. ${esc(r.r||"")}</div>
     <div class="pop-st" style="color:${STAT[s.k].col}">${esc(s.t)}</div>
-    ${r.km?`<div class="pop-s">Hinweis: ${esc(r.km)}</div>`:""}${r.om?`<div class="pop-s">Offene Mängel: ${esc(r.om)}</div>`:""}
+    ${r.km?`<div class="pop-s">Hinweis: ${esc(r.km)}</div>`:""}<div class="pop-s" style="font-size:12px">${esc(PQ[r.pq]||"")}</div>${r.om?`<div class="pop-s">Offene Mängel: ${esc(r.om)}</div>`:""}
     <div class="pop-b"><button class="btn sm pri" data-mact="check" data-id="${esc(r.id)}">Prüfen</button>
       <a class="btn sm" href="${navUrl(r.pos, S.me&&dist(S.me,r.pos)>1500?(dist(S.me,r.pos)>4000?"driving":"transit"):"walking")}" target="_blank" rel="noopener">Navigation</a>
       <button class="btn sm" data-mact="route" data-id="${esc(r.id)}">${inRoute?"✓ Vorgemerkt":"Vormerken"}</button>
@@ -1080,7 +1135,7 @@ function refreshGeoViews(){ renderTours(); if(S.view==="karte") refreshMap(false
 /* ---- Revier-Liste (Daten) ---- */
 function renderRevierInfo(){
   const el=$("#revInfo"); if(!el) return; const loc=S.revier.filter(r=>r.pos).length;
-  el.innerHTML=`<dt>Quelle</dt><dd>${esc(S.revInfo.source||"-")}</dd><dt>Wartehallen</dt><dd class="mono">${S.revier.length}</dd><dt>Auf der Karte</dt><dd class="mono">${loc}${loc<S.revier.length?` (${S.revier.length-loc} ohne Position)`:""}</dd><dt>Touren</dt><dd class="mono">${S.tours.length}</dd><dt>Eigene Korrekturen</dt><dd class="mono">${Object.keys(S.fix).length}</dd>`;
+  el.innerHTML=`<dt>Quelle</dt><dd>${esc(S.revInfo.source||"-")}</dd><dt>Wartehallen</dt><dd class="mono">${S.revier.length}</dd><dt>Auf der Karte</dt><dd class="mono">${loc}${loc<S.revier.length?` (${S.revier.length-loc} ohne Position)`:""}</dd><dt>Touren</dt><dd class="mono">${S.tours.length}</dd><dt>Auf Bussteig genau</dt><dd class="mono">${S.revier.filter(r=>r.pq==="s"||r.pq==="f").length}</dd><dt>Eigene Korrekturen</dt><dd class="mono">${Object.keys(S.fix).length}</dd>`;
   const s=$("#setSoon"); if(s) s.value=S.soon;
 }
 

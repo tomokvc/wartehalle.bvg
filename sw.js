@@ -1,6 +1,6 @@
 /* Service Worker: hält App, Bibliotheken, Haltestellen-Daten und Revier offline vor. */
-const VERSION = "wh-pruefung-v3"; // bei jedem Update hochzählen
-const SHELL = ["./","index.html","data.json","revier.json","geo.json","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png",
+const VERSION = "wh-pruefung-v5"; // bei jedem Update hochzählen
+const SHELL = ["./","index.html","data.json","revier.json","geo.json","wh-pos.json","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png",
   "lib/pdfmake.min.js","lib/vfs_fonts.js","lib/xlsx.full.min.js","lib/jszip.min.js","lib/leaflet.js","lib/leaflet.css"];
 const TILES = "wh-tiles", TILE_MAX = 1500;
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
